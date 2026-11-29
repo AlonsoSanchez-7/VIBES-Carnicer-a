@@ -1,0 +1,43 @@
+<mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+
+    <mxCell id="pc_box" value="Computadora de la tienda (Windows 10/11 · Sin internet obligatorio)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#475569;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+      <mxGeometry x="80" y="50" width="760" height="660" as="geometry" />
+    </mxCell>
+
+    <mxCell id="capa_pres" value="Capa de presentación&#xa;Tkinter (ventanas, tablas, botones y mensajes)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#1d4ed8;strokeWidth=2;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+      <mxGeometry x="220" y="110" width="480" height="80" as="geometry" />
+    </mxCell>
+
+    <mxCell id="capa_neg" value="Capa de lógica de negocio (Python)&#xa;Clases: Venta, Producto, Lote, CorteCaja (y demás entidades del dominio)&#xa;Módulos: Usuarios y acceso · Productos y ventas · Inventario · Tickets · Corte de caja" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="150" y="250" width="620" height="120" as="geometry" />
+    </mxCell>
+
+    <mxCell id="capa_datos" value="Capa de datos&#xa;MySQL (XAMPP · puerto 3306) · Base de datos: VIBES · Usuario: vibes_app" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#b45309;strokeWidth=2;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+      <mxGeometry x="220" y="430" width="480" height="85" as="geometry" />
+    </mxCell>
+
+    <mxCell id="respaldo_box" value="Respaldo&#xa;Copia semanal de la base de datos" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;strokeWidth=1.5;dashed=1;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+      <mxGeometry x="300" y="585" width="320" height="75" as="geometry" />
+    </mxCell>
+
+    <mxCell id="usb_ext" value="Memoria USB&#xa;(Respaldo semanal)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;strokeWidth=2;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+      <mxGeometry x="910" y="585" width="180" height="75" as="geometry" />
+    </mxCell>
+
+    <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#1d4ed8;" edge="1" source="capa_pres" target="capa_neg" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#15803d;" edge="1" source="capa_neg" target="capa_datos" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#b45309;" edge="1" source="capa_datos" target="respaldo_box" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e4" value="Copia semanal" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;dashed=1;strokeColor=#6d28d9;" edge="1" source="respaldo_box" target="usb_ext" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+  </root>
+</mxGraphModel>

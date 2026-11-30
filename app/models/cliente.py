@@ -1,4 +1,4 @@
-from conexionBD import conexion, cursor
+from models.conexion import ejecutar, consultar
 
 
 class Cliente:
@@ -32,29 +32,16 @@ class Cliente:
         self._telefono = valor
 
     def registrar(self):
-        try:
-            cursor.execute(
-                "INSERT INTO cliente (nombre, telefono) VALUES (%s, %s)",
-                (self._nombre, self._telefono),
-            )
-            conexion.commit()
-            self._id_cliente = cursor.lastrowid
-            return True
-        except Exception:
-            return False
+        self._id_cliente = ejecutar(
+            "INSERT INTO cliente (nombre, telefono) VALUES (%s, %s)",
+            (self._nombre, self._telefono),
+        )
+        return True
 
     @staticmethod
     def consultar():
-        try:
-            cursor.execute("SELECT * FROM cliente")
-            return cursor.fetchall()
-        except Exception:
-            return []
+        return consultar("SELECT * FROM cliente")
 
     @staticmethod
     def buscar(id_cliente):
-        try:
-            cursor.execute("SELECT * FROM cliente WHERE id_cliente=%s", (id_cliente,))
-            return cursor.fetchall()
-        except Exception:
-            return []
+        return consultar("SELECT * FROM cliente WHERE id_cliente=%s", (id_cliente,))

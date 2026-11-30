@@ -1,5 +1,6 @@
 from datetime import datetime, date
-from conexionBD import conexion, cursor
+
+from models.conexion import transaccion, consultar
 
 
 class Venta:
@@ -7,7 +8,7 @@ class Venta:
         self._id_venta = id_venta
         self._fecha = fecha if fecha else datetime.now()
         self._total = 0.0
-        self._items = []
+        self._items = []  # lista de (Producto, kg, subtotal)
         self._usuario = usuario
         self._cliente = cliente
 
@@ -41,7 +42,7 @@ class Venta:
 
     def agregar_item(self, producto, kg):
         if kg <= 0:
-            raise ValueError("El peso debe ser mayor a 0 kg (RN-02).")
+            raise ValueError("El peso debe ser mayor a 0 kg.")
         kg_en_carrito = sum(k for p, k, _ in self._items if p.id_producto == producto.id_producto)
         if (kg + kg_en_carrito) > producto.stock_kg:
             raise ValueError(
@@ -50,6 +51,11 @@ class Venta:
         subtotal = round(producto.precio_kg * kg, 2)
         self._items.append((producto, kg, subtotal))
         self.calcular_total()
+
+    def quitar_item(self, indice):
+        if 0 <= indice < len(self._items):
+            del self._items[indice]
+            self.calcular_total()
 
     def limpiar_items(self):
         self._items.clear()
@@ -60,37 +66,35 @@ class Venta:
         return self._total
 
     def registrar_venta(self):
+        """Guarda la venta de forma atómica; descuenta stock verificando existencias reales."""
         if not self._items:
-            return False
-        try:
-            self._fecha = datetime.now()
-            self.calcular_total()
-            id_cli = self._cliente.id_cliente if self._cliente else None
+            raise ValueError("La venta no tiene productos.")
+        fecha = datetime.now()
+        self.calcular_total()
+        id_cli = self._cliente.id_cliente if self._cliente else None
 
-            cursor.execute(
+        with transaccion() as cur:
+            cur.execute(
                 "INSERT INTO venta (fecha, total, id_cliente, id_usuario) VALUES (%s, %s, %s, %s)",
-                (self._fecha.strftime("%Y-%m-%d %H:%M:%S"), self._total, id_cli, self._usuario.id_usuario),
+                (fecha.strftime("%Y-%m-%d %H:%M:%S"), self._total, id_cli, self._usuario.id_usuario),
             )
-            self._id_venta = cursor.lastrowid
-
+            id_venta = cur.lastrowid
             for prod, kg, subtotal in self._items:
-                cursor.execute(
-                    """INSERT INTO detalle_venta (id_venta, id_producto, cantidad_kg, precio_kg, subtotal) 
+                # La condición stock_kg >= kg evita vender más de lo que hay realmente
+                cur.execute(
+                    "UPDATE producto SET stock_kg = stock_kg - %s WHERE id_producto = %s AND stock_kg >= %s",
+                    (kg, prod.id_producto, kg),
+                )
+                if cur.rowcount == 0:
+                    raise ValueError(f"Stock insuficiente de {prod.nombre}. Actualiza la venta.")
+                cur.execute(
+                    """INSERT INTO detalle_venta (id_venta, id_producto, cantidad_kg, precio_kg, subtotal)
                     VALUES (%s, %s, %s, %s, %s)""",
-                    (self._id_venta, prod.id_producto, kg, prod.precio_kg, subtotal),
+                    (id_venta, prod.id_producto, kg, prod.precio_kg, subtotal),
                 )
-                cursor.execute(
-                    "UPDATE producto SET stock_kg = stock_kg - %s WHERE id_producto = %s",
-                    (kg, prod.id_producto),
-                )
-                prod.stock_kg -= kg
-
-            conexion.commit()
-            return True
-        except Exception as e:
-            conexion.rollback()
-            print("Error al registrar venta:", e)
-            return False
+        self._id_venta = id_venta
+        self._fecha = fecha
+        return True
 
     def generar_recibo(self):
         lineas = [
@@ -118,18 +122,26 @@ class Venta:
     def generar_corte(fecha_str=None):
         if not fecha_str:
             fecha_str = date.today().strftime("%Y-%m-%d")
-        try:
-            cursor.execute(
-                """SELECT v.id_venta, v.fecha, u.nombre, IFNULL(c.nombre, 'Público General'), v.total
-                FROM venta v
-                JOIN usuario u ON v.id_usuario = u.id_usuario
-                LEFT JOIN cliente c ON v.id_cliente = c.id_cliente
-                WHERE DATE(v.fecha) = %s
-                ORDER BY v.fecha DESC""",
-                (fecha_str,),
-            )
-            ventas = cursor.fetchall()
-            total_dia = sum(v[4] for v in ventas)
-            return ventas, round(total_dia, 2)
-        except Exception:
-            return [], 0.0
+        ventas = consultar(
+            """SELECT v.id_venta, v.fecha, u.nombre, IFNULL(c.nombre, 'Público General'), v.total
+            FROM venta v
+            JOIN usuario u ON v.id_usuario = u.id_usuario
+            LEFT JOIN cliente c ON v.id_cliente = c.id_cliente
+            WHERE DATE(v.fecha) = %s
+            ORDER BY v.fecha DESC""",
+            (fecha_str,),
+        )
+        return ventas, round(sum(v[4] for v in ventas), 2)
+
+    @staticmethod
+    def resumen_dia(fecha_str):
+        """(numero_de_ventas, kg_vendidos, ingresos) de una fecha AAAA-MM-DD."""
+        n, total = consultar(
+            "SELECT COUNT(*), IFNULL(SUM(total), 0) FROM venta WHERE DATE(fecha) = %s", (fecha_str,)
+        )[0]
+        kg = consultar(
+            """SELECT IFNULL(SUM(d.cantidad_kg), 0) FROM detalle_venta d
+            JOIN venta v ON v.id_venta = d.id_venta WHERE DATE(v.fecha) = %s""",
+            (fecha_str,),
+        )[0][0]
+        return int(n), float(kg), round(float(total), 2)

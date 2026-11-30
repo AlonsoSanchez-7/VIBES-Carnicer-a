@@ -25,6 +25,8 @@ CREATE TABLE IF NOT EXISTS producto (
     fecha_caducidad DATE NOT NULL
 );
 
+-- RESTRICT: no se pueden borrar usuarios ni productos con ventas registradas
+-- (antes CASCADE borraba el historial de ventas).
 CREATE TABLE IF NOT EXISTS venta (
     id_venta INT AUTO_INCREMENT PRIMARY KEY,
     fecha DATETIME NOT NULL,
@@ -32,7 +34,7 @@ CREATE TABLE IF NOT EXISTS venta (
     id_cliente INT NULL,
     id_usuario INT NOT NULL,
     FOREIGN KEY (id_cliente) REFERENCES cliente(id_cliente) ON DELETE SET NULL,
-    FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE
+    FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE RESTRICT
 );
 
 CREATE TABLE IF NOT EXISTS detalle_venta (
@@ -43,15 +45,23 @@ CREATE TABLE IF NOT EXISTS detalle_venta (
     precio_kg DOUBLE NOT NULL,
     subtotal DOUBLE NOT NULL,
     FOREIGN KEY (id_venta) REFERENCES venta(id_venta) ON DELETE CASCADE,
-    FOREIGN KEY (id_producto) REFERENCES producto(id_producto) ON DELETE CASCADE
+    FOREIGN KEY (id_producto) REFERENCES producto(id_producto) ON DELETE RESTRICT
 );
 
--- Usuario administrador por defecto
-INSERT INTO usuario (nombre, usuario, contrasena, rol) 
-VALUES ('Don Roberto (Dueño)', 'admin', '1234', 'admin');
+-- Administrador por defecto (usuario: admin / contraseña: 1234), contraseña con hash PBKDF2.
+-- Se puede ejecutar el script varias veces sin duplicar datos.
+INSERT INTO usuario (nombre, usuario, contrasena, rol)
+SELECT 'Don Roberto (Dueño)', 'admin', 'pbkdf2$a3f1c9d27b5e4086a3f1c9d27b5e4086$955242c4e20ac86cdac70beb37f822e0d14c31b429817bfd1db2050d272aa524', 'admin'
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM usuario WHERE usuario = 'admin');
 
--- Productos de prueba iniciales
-INSERT INTO producto (nombre, descripcion, precio_kg, stock_kg, stock_minimo, fecha_caducidad) VALUES
-('Bistec de Res', 'Corte fresco pulpa negra', 180.00, 35.0, 10.0, DATE_ADD(CURDATE(), INTERVAL 5 DAY)),
-('Chuleta de Cerdo', 'Chuleta ahumada con hueso', 115.00, 8.0, 10.0, DATE_ADD(CURDATE(), INTERVAL 2 DAY)),
-('Carne Molida 80/20', 'Molida especial de res', 145.00, 20.0, 5.0, DATE_ADD(CURDATE(), INTERVAL 4 DAY));
+-- Productos de prueba (solo si la tabla está vacía)
+INSERT INTO producto (nombre, descripcion, precio_kg, stock_kg, stock_minimo, fecha_caducidad)
+SELECT * FROM (
+    SELECT 'Bistec de Res' AS nombre, 'Corte fresco pulpa negra' AS descripcion, 180.00 AS precio_kg,
+           35.0 AS stock_kg, 10.0 AS stock_minimo, DATE_ADD(CURDATE(), INTERVAL 5 DAY) AS fecha_caducidad
+    UNION ALL
+    SELECT 'Chuleta de Cerdo', 'Chuleta ahumada con hueso', 115.00, 8.0, 10.0, DATE_ADD(CURDATE(), INTERVAL 2 DAY)
+    UNION ALL
+    SELECT 'Carne Molida 80/20', 'Molida especial de res', 145.00, 20.0, 5.0, DATE_ADD(CURDATE(), INTERVAL 4 DAY)
+) AS iniciales
+WHERE NOT EXISTS (SELECT 1 FROM producto);

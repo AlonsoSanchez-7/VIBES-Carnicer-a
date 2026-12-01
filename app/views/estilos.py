@@ -1,4 +1,3 @@
-"""Colores y widgets reutilizables por todas las vistas."""
 from tkinter import Frame, Label, Button
 
 COLOR_GUINDA = "#7A1C1C"

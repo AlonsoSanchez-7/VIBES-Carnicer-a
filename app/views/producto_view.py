@@ -61,7 +61,7 @@ class InventarioView(Vista):
 
         pie = Frame(self.ventana, bg=st.COLOR_CREMA)
         pie.pack(pady=15)
-        st.boton(pie, "Regresar", self.app.ir_productos).pack()
+        st.boton(pie, "Regresar", self.app.ir_menu).pack()
 
 
 class AdministracionView(Vista):

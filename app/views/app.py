@@ -24,7 +24,11 @@ class Aplicacion:
 
         ventana.title("Carnicería S.G. - Sistema de Ventas e Inventario")
         ventana.geometry("900x740")
+<<<<<<< HEAD
         ventana.resizable(False, False)
+=======
+        ventana.resizable(True, True)
+>>>>>>> 19b6074b7a051560488b0c8cc06ebbd94e2ed51a
         ventana.configure(bg=COLOR_CREMA)
 
         self.logo_mini = None

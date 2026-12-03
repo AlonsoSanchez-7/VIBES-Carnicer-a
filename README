@@ -1,0 +1,14 @@
+# Sistema de ventas e inventario para carnicería (VIBES)
+
+## Descripción
+Aplicación de escritorio desarrollada en **Python (Tkinter)** con base de datos local en **MySQL (XAMPP)** para administrar operaciones de carnicería sin dependencia de internet: control de usuarios y roles, catálogo de productos y lotes, ventas por peso, impresión de tickets, movimientos/corte de caja y bajas de producto.
+
+## Requisitos
+- **Sistema operativo:** Windows 10 u 11.
+- **Software:** Python 3.x, XAMPP (MySQL y phpMyAdmin), Git y las dependencias listadas en `requirements.txt`.
+
+● Arambula Alvarez Gabriel Isaac 
+● Carbajal Perez Brandon Israel 
+● Castillo Dominguez Sonia Vanessa 
+● Gutierrez Cervantes Edgar Iván 
+● Sánchez Ayala Sergio Alonso 

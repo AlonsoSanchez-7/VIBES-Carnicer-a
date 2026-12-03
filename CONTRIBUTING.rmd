@@ -1,0 +1,34 @@
+# Guía de contribución — Proyecto VIBES
+
+## Flujo de trabajo con Git y GitHub
+- Rama principal protegida: `main` (solo recibe cambios mediante *Pull Request* revisado y aprobado por al menos otro integrante).
+- Rama de integración: `develop`.
+- Ramas de trabajo: crear ramas a partir de `develop` con el formato `feature/HU-xx-descripcion` o `fix/HU-xx-descripcion` (por ejemplo, `feature/HU-01-registrar-venta`).
+
+## Convención de commits
+Usar el formato `tipo: descripción corta (HU-xx)`:
+- `feat`: nueva funcionalidad.
+- `fix`: corrección de errores.
+- `docs`: documentación o comentarios.
+- `style`: formato o estilo de código (sin cambiar lógica).
+- `test`: pruebas unitarias o de integración.
+
+Ejemplo: `feat: calcular total de la venta (HU-01)`
+
+## Estándares de codificación (Python)
+- **Indentación:** 4 espacios (sin tabulaciones).
+- **Longitud de línea:** máximo 88 caracteres (`Black` y `Flake8`).
+- **Nomenclatura:**
+  - Funciones, variables, módulos y carpetas: `snake_case`.
+  - Clases: `PascalCase`.
+  - Constantes: `MAYUSCULAS_CON_GUION_BAJO`.
+- **Longitud de funciones:** procurar funciones cortas y enfocadas (máximo ~30 líneas). Si hacen más de una tarea, dividirlas.
+- **Documentación:** toda función pública y clase debe incluir *docstring* indicando propósito, `Args`, `Returns` y `Raises` (cuando aplique).
+
+## Verificación antes de abrir un Pull Request
+Ejecutar en la raíz del proyecto con el entorno virtual (`venv`) activado:
+
+```bash
+black --check .
+flake8
+pytest

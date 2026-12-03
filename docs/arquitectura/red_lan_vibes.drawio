@@ -1,0 +1,32 @@
+<mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+
+    <mxCell id="pc_tienda" value="Computadora de la tienda&#xa;Sistema VIBES + XAMPP (MySQL :3306)&#xa;IP: DHCP si hay internet (no requiere IP fija)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#1d4ed8;strokeWidth=2;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+      <mxGeometry x="380" y="250" width="320" height="110" as="geometry" />
+    </mxCell>
+
+    <mxCell id="usb_dev" value="Memoria USB&#xa;Copia de respaldo de la BD&#xa;IP: No aplica · Conexión directa a PC" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="90" y="90" width="240" height="95" as="geometry" />
+    </mxCell>
+
+    <mxCell id="impresora" value="Impresora de tickets&#xa;Imprime tickets de compra (si falla, se guarda la venta)&#xa;IP: No aplica · Conexión directa a PC / Windows" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="90" y="430" width="260" height="105" as="geometry" />
+    </mxCell>
+
+    <mxCell id="router_opt" value="Router (opcional)&#xa;Internet para actualizaciones (Windows / Python)&#xa;IP: Configurado por la tienda&#xa;El sistema funciona sin internet" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#b45309;strokeWidth=2;dashed=1;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="810" y="250" width="270" height="110" as="geometry" />
+    </mxCell>
+
+    <mxCell id="c_usb" value="Conexión directa" style="endArrow=none;html=1;strokeWidth=2;strokeColor=#6d28d9;" edge="1" source="usb_dev" target="pc_tienda" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="c_imp" value="Conexión directa / Windows" style="endArrow=none;html=1;strokeWidth=2;strokeColor=#15803d;" edge="1" source="impresora" target="pc_tienda" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="c_router" value="Opcional (actualizaciones)" style="endArrow=none;html=1;strokeWidth=2;dashed=1;strokeColor=#b45309;" edge="1" source="pc_tienda" target="router_opt" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+  </root>
+</mxGraphModel>
